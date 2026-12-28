@@ -103,3 +103,55 @@ footer button{font-size:.87rem;padding:.37rem .49rem;gap:.23rem}
 .reward img{animation:hatch .5s}
 @media(prefers-reduced-motion:no-preference){.running:not(.popping) #land{animation:pan 14s linear forwards}}
 @keyframes pan{from{transform:scaleX(1.23) translateX(9%)}to{transform:scaleX(1.23) translateX(-9%)}}
+#expression{white-space:pre-line}
+#problem strong:empty{display:none}
+#problem.illustrated,#problem.word{line-height:1.12}
+#expression svg{margin:.12rem auto .2rem;max-width:95%;height:3rem}
+#problem.illustrated{height:5.3rem}
+#content p+svg{max-height:6rem;width:auto;margin:.5rem auto}
+#answers button.winner{outline:.19rem solid #0a7150;filter:brightness(1.13)}
+#levels,#topics,#puzzle{display:flex;flex-wrap:wrap;justify-content:center;gap:.34rem;margin:.75rem auto}
+#content #levels button,#content #topics button,#content #puzzle button{margin:0;padding:.24rem .45rem;min-width:2.32rem;border-radius:.68rem}
+#content #levels button{min-height:2.32rem}
+#content #topics button{flex:1 0 43%;font-size:.91rem}
+#content #topics button:last-child{flex-basis:90%}
+#content [aria-pressed=true]{background:#a5ed63;box-shadow:0 .14rem var(--ink),inset 0 -.16rem #57be34}
+#choice{display:block;min-height:2.2rem}
+#content .arcade{gap:.68rem;margin:1rem 0}
+#content .arcade button{margin:0;padding:.55rem .22rem;font:1.16rem Chunk;background:#dff6ff;box-shadow:0 .17rem var(--ink),inset 0 -.2rem #b0dbe8}
+#content .arcade small{font:.83rem Fred}
+#content .arcade button:nth-child(2){background:#ebdcff}
+#content .arcade button:nth-child(3){background:#c9f6be}
+#content .arcade button:nth-child(4){background:#ffe6ae}
+#content .arcade button:last-child{grid-column:span 2;background:#ffdfce}
+#puzzle{padding:.9rem .4rem;background:#164e60;border-radius:1rem;gap:.6rem .36rem}
+#content #puzzle button{height:3.8rem;width:17%;font:1.05rem Chunk;padding:.15rem}
+#content #puzzle.eggLine button{background:transparent;box-shadow:none;border:none;position:relative;height:5.5rem}
+.eggLine span{position:absolute;bottom:.1rem;color:white}
+.eggLine svg{width:100%;transform:translateY(-.5rem)}
+#content #puzzle.fossils button{background:#ffcc78;box-shadow:0 .17rem #102f43,inset 0 -.2rem #d49344}
+#content #puzzle.fossils button.up{background:white;box-shadow:0 .17rem #102f43}
+#content #puzzle.fossils button:disabled{background:#a3f776}
+#puzzle.fossils svg{width:1.65rem}
+#puzzle .train{display:flex;width:100%;justify-content:space-around;align-items:center;padding:.4rem .1rem;border-radius:.5rem;background:#fff8e5;font-size:1.5rem}
+#content #puzzle.spikes button{font-size:2rem}
+#cheer{min-height:1.3rem}
+@media(max-aspect-ratio:1/1){
+ #problem.illustrated{height:5rem}
+ #expression svg{height:2.85rem}
+ #content #levels button{min-width:2.05rem;padding:.2rem}
+ .help button{padding:.12rem .47rem}
+}
+#problem.diagram{height:6.35rem}
+.diagram #expression{display:flex;align-items:center;gap:.7rem;font-size:1.32rem;max-width:17rem}
+.diagram #expression svg{flex:none;width:5.8rem;height:5.8rem}
+#problem.equation strong{color:var(--ink)}
+#problem.equation strong em{font-style:normal;color:#f58227}
+#content .grid.arcade button:hover{transform:translateY(-.16rem)}
+#puzzle.fossils button:not(.up) svg{width:2rem}
+#puzzle.spikes .train span,#puzzle.spikes button span{font-family:system-ui,sans-serif;font-weight:bold}
+#puzzle.spikes .train{padding:.55rem .28rem}
+@media(max-aspect-ratio:1/1){
+ #problem.diagram{height:6.2rem}
+ .diagram #expression svg{width:5.55rem;height:5.55rem}
+}

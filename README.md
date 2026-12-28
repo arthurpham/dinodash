@@ -2,7 +2,18 @@
 
 [Play Dino Dash](https://dinodash.creekapps.com/) in a phone or desktop browser.
 
-Each player starts with addition and subtraction within ten. A short initial placement adapts to independent answers. The game adjusts each skill separately, offers illustrated clues and worked examples, and brings back tricky facts. Multiplication and division unlock as earlier skills develop. Five answers earn an egg. Both bonus games are optional.
+New players start with a mixed kindergarten trail. Tap the grade beside Hint to choose a starting level (K–5), focus on a topic, or return to the original arithmetic drills. Auto continues at your current levels. Each strand adapts independently. Three independent successes in a row or four in five move the strand up. Two misses or guided attempts in three move it down. Grade labels describe the current questions, not an assessment of school readiness.
+
+| Level | Example practice |
+| --- | --- |
+| K | Count and compare groups, recognize shapes, add and subtract within five |
+| 1 | Tens and ones, numbers within twenty, clock faces and shape sides |
+| 2 | Hundreds, skip counting, money, equal parts and operations within one hundred |
+| 3 | Multiplication and division, rounding, fraction bars, area, perimeter and elapsed time |
+| 4 | Place value, larger factors, equivalent fractions, angles and unit conversions |
+| 5 | Decimals, two-digit divisors, fraction operations, volume, coordinates and expressions |
+
+These are selected practice skills informed by the [Common Core math standards](https://www.thecorestandards.org/wp-content/uploads/Math_Standards.pdf). Five solves earn an egg. Jump for coins in Dino Dash, tap bubbles in Bubble Pop, order numbered eggs in Egg Trail, match equivalent values in Fossil Pairs or complete patterns in Spike Studio. Choose Just hatch to skip bonus play.
 
 ## Local players
 

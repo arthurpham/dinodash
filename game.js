@@ -29,13 +29,13 @@ function readLocal(){
   // Keep played or named profiles. Discard unused age presets and family metadata.
   if(saved.kids.some(k=>'age' in k)){
    const active=saved.kids[saved.current]
-   saved.kids=saved.kids.filter((k,i)=>k.math.turn||k.q?.helped||k.name!=='Player '+(i+1))
+   saved.kids=saved.kids.filter((k,i)=>k.math.turn||k.trail?.turn||k.q?.helped||k.name!=='Player '+(i+1))
    if(!saved.kids.length)saved.kids.push(fresh(0))
    saved.current=Math.max(0,saved.kids.indexOf(active))
    if(saved.kids.length===1&&saved.kids[0].name==="Player 2")saved.kids[0].name="Player 1"
    for(const k of saved.kids){
     delete k.age
-    if(!k.math.turn&&!k.q?.helped){k.math=MathQuest.fresh();delete k.q}
+    if(!k.math.turn&&!k.trail?.turn&&!k.q?.helped){k.math=MathQuest.fresh();delete k.q}
    }
   }
   return {kids:saved.kids,current:saved.current,sound:saved.sound}
@@ -94,7 +94,7 @@ function tone(...notes){
 function speak(str){
  if(!window.speechSynthesis)return
  speechSynthesis.cancel()
- const msg=new SpeechSynthesisUtterance(str.replaceAll('−',' minus ').replaceAll('×',' times ').replaceAll('÷',' divided by ').replaceAll('+',' plus ').replaceAll('=',' equals '))
+ const msg=new SpeechSynthesisUtterance(str.replaceAll('?/', 'what over ').replaceAll('/',' over ').replaceAll('−',' minus ').replaceAll('×',' times ').replaceAll('÷',' divided by ').replaceAll('+',' plus ').replaceAll('=',' equals '))
  msg.lang='en-US';msg.rate=.83;speechSynthesis.speak(msg)
 }
 function hud(){
@@ -110,13 +110,22 @@ function draw(write=true){
  hud()
  $('#land').style.backgroundImage='url("'+scenes[p.world]+'")'
  $('#jumper').innerHTML=portrait(p.skin)
- const q=p.q??=MathQuest.question(p.math)
+ const q=p.q??=Trail.next(p)
+ const problem=$('#problem')
+ const facts=q.strand===undefined
+ const equation=facts||(!q.art&&/^[0-9.]+ [×÷+−] [0-9.]+$/.test(q.prompt))
+ problem.className=equation?'equation':q.art?'illustrated':'word'
  $('#expression').textContent=q.prompt
- $('#problem strong').textContent='?'
- $('#problem').style.fontSize=Math.min(3.32,30/(q.prompt.length+3))+'rem'
+ if(q.art)$('#expression').insertAdjacentHTML('beforeend',q.art)
+ if(q.art&&(q.skill==='Tell time'||q.skill==='Volume and coordinates'))problem.classList.add('diagram')
+ $('#problem strong').innerHTML=equation?'= <em>?</em>':''
+ problem.style.fontSize=(equation?Math.min(3.32,29/(q.prompt.length+3)):q.art?1.16:q.prompt.length>36?1.18:q.prompt.length>20?1.4:1.8)+'rem'
+ $('#practice').textContent=facts?'Facts ▾':(q.grade?'Grade '+q.grade:'Grade K')+' ▾'
+ $('#practice').ariaLabel='Choose practice · '+(q.skill||'Math')
  $('#answers').replaceChildren()
  for(const value of q.choices){
  const b=document.createElement('button');b.textContent=value;b.disabled=q.misses?.includes(value)||false
+ if(String(value).length>=4)b.style.fontSize=Math.min(2.1,11/String(value).length)+'rem'
  b.onclick=()=>choose(value,b);$('#answers').append(b)
  }
  if(write)save()
@@ -135,13 +144,16 @@ function burst(el){
 function choose(value,b){
  if(busy||modal.open)return
  const q=p.q
- if(!MathQuest.answer(p.math,q,value).correct){
+ if(!Trail.answer(p,q,value).correct){
  (q.misses??=[]).push(value);b.disabled=true;tone(247,196);save()
  showHint(true);return
  }
- busy=true;p.stars++;p.coins++;p.q=MathQuest.question(p.math);save();hud();burst(b)
- $('#problem').style.fontSize=Math.min(3.32,30/(q.prompt.length+2+String(value).length))+'rem'
- $('#problem strong').textContent=value
+ busy=true;p.stars++;p.coins++;p.q=Trail.next(p);save();hud();burst(b)
+ if($('#problem').className==='equation'){
+  $('#problem').style.fontSize=Math.min(3.32,28/(q.prompt.length+2+String(value).length))+'rem'
+  $('#problem strong').textContent='= '+value
+ }
+ b.classList.add('winner')
  $('#praise').textContent=['Great!','Nice!','Awesome!','Super!','Egg time!'][p.stars-1]
  if(!reduced)$('#jumper').animate([{transform:'translateY(0)'},{transform:'translateY(-22%) rotate(-6deg)'},{transform:'translateY(0)'}],550)
  tone(523,659,784)
@@ -162,12 +174,12 @@ function showHint(retry=false){
  if(busy)return
  const q=p.q;q.helped=true;save()
  const clue=q.misses?.length>=2 && q.example ? q.example : q.hint
- show(retry?'Try again!':'A little clue','<p>'+q.prompt+' = ?</p>'+q.visual+'<p>' +clue+'</p>'+btn('listen','<i>'+icon('audio')+'</i> Hear clue','')+btn('back','I’m ready!'))
+ show(retry?'Try again!':'A little clue','<p>'+q.prompt+($('#problem').classList.contains('equation')?' = ?':'')+'</p>'+q.visual+'<p>' +clue+'</p>'+btn('listen','<i>'+icon('audio')+'</i> Hear clue','')+btn('back','I’m ready!'))
  $('#listen').onclick=()=>speak(q.prompt+'. '+clue)
  $('#back').onclick=closePanel
 }
 $('#hint').onclick=()=>showHint()
-$('#read').onclick=()=>{if(!busy)speak('What is '+p.q.prompt+'?')}
+$('#read').onclick=()=>{if(!busy)speak($('#problem').classList.contains('equation')?'What is '+p.q.prompt+'?':p.q.speech.replaceAll('?,','blank,'))}
 $('#sound').onclick=()=>{data.sound=!data.sound;save();hud();tone(659)}
 $('#profile').onclick=()=>{
  if(busy)return
@@ -188,10 +200,10 @@ $('#profile').onclick=()=>{
 }
 $('#settings').onclick=()=>{
  if(busy)return
- show('Player progress','<form><input maxlength="10" aria-label="Player name"><button>Save name</button></form><p>'+(p.round-1)+' eggs hatched</p><p>First tries without hints</p>'+MathQuest.summary(p.math).map(s=>'<div class="row"><span>'+s.skill+'<br>'+s.level+'</span><span>'+s.right+' / '+s.total+'</span></div>').join('')+'<p>Skills get harder as you succeed. Tricky facts come back for practice.</p><p>'+(storage?'Saved in this browser on this device.':'Saving unavailable in this browser.')+'</p>'+btn('how','How to play',''))
+ show('Player progress','<form><input maxlength="10" aria-label="Player name"><button>Save name</button></form><p>'+(p.round-1)+' eggs hatched</p><p>First tries without hints</p>'+Trail.setup(p).tracks.map((t,i)=>'<div class="row"><span>'+Trail.topics[i]+' · '+(t.level||'K')+'<br>'+Trail.skills[i][t.level]+'</span><span>'+t.right+' / '+t.total+'</span></div>').join('')+'<p>Arithmetic drills</p>'+MathQuest.summary(p.math).map(s=>'<div class="row"><span>'+s.skill+'<br>'+s.level+'</span><span>'+s.right+' / '+s.total+'</span></div>').join('')+'<p>Skills get harder as you succeed. Tricky facts come back for practice.</p><p>'+(storage?'Saved in this browser on this device.':'Saving unavailable in this browser.')+'</p>'+btn('how','How to play',''))
  $('input').value=p.name
  $('form').onsubmit=e=>{e.preventDefault();p.name=$('input').value.trim()||p.name;save();hud();closePanel()}
- $('#how').onclick=()=>show('How to play','<p>Pick your player at the bottom left. Solve five puzzles to hatch an egg. Hints are free!</p><p>Tap or press Space to jump in Dino Dash. Tap the coins in Bubble Pop. Spend coins on new worlds. Pick a buddy in My dinos.</p><p>Take a break after any round. This browser saves your place automatically.</p>')
+ $('#how').onclick=()=>show('How to play','<p>Pick your player at the bottom left. Solve five puzzles to hatch an egg. Hints are free!</p><p>Use the grade button to change topics or starting level. Pick a bonus game or hatch right away. Spend coins on new worlds. Pick a buddy in My dinos.</p><p>Take a break after any round. This browser saves your place automatically.</p>')
 }
 function gallery(map){
  if(busy)return
@@ -209,10 +221,7 @@ function gallery(map){
 }
 $('#book').onclick=()=>gallery(false);$('#map').onclick=()=>gallery(true)
 function egg(){
- show('You earned an egg!','<i style="width:5rem;height:5rem;margin:auto">'+icon('egg')+'</i><p>Pick a bonus game!</p>'+btn('go','Dino Dash · Jump')+btn('pop','Bubble Pop · Tap')+btn('hatch','Just hatch',''),true)
- $('#go').onclick=startRun
- $('#pop').onclick=startPop
- $('#hatch').onclick=()=>finish(0,'')
+ bonusMenu()
 }
 function finish(coins,mode='Dash'){
  const record=mode && coins>(p[mode]||0)
@@ -298,4 +307,37 @@ document.addEventListener('keydown',e=>{
  if(!$('#run').hidden&&!$('#jump').hidden&&['Space','ArrowUp'].includes(e.code)&&e.target!==$('#skip')){e.preventDefault();if(!e.repeat)$('#jump').click()}
 })
 
+$('#practice').onclick=()=>{
+ if(busy)return
+ const t=Trail.setup(p)
+ let start=null,focus=t.focus
+ show('Practice trail','<p>Starting level</p><div id="levels"></div><p>What shall we practice?</p><div id="topics"></div><small id="choice"></small>'+btn('apply','Let’s play!'))
+ function render(){
+  $('#levels').replaceChildren()
+  $('#topics').replaceChildren()
+  function option(box,label,selected,action){
+   const b=document.createElement('button')
+   b.textContent=label;b.setAttribute('aria-pressed',selected)
+   b.onclick=action;$(box).append(b)
+  }
+  option('#levels','Auto',start===null,()=>{start=null;render()})
+  for(let g=0;g<=5;g++)option('#levels',g||'K',start===g,()=>{start=g;if(focus===-2)focus=-1;render()})
+  ;['Mixed trail',...Trail.topics,'Arithmetic drills'].forEach((label,j)=>{
+   const i=j===6?-2:j-1
+   option('#topics',label,focus===i,()=>{focus=i;if(i===-2)start=null;render()})
+  })
+  $('#choice').textContent=focus===-2?'The original four operations, at your pace.':(focus>=0?Trail.skills[focus][start??t.tracks[focus].level]+'. ':'')+(start===null?'Continue at your own levels.':'Start at '+Trail.grade(start)+'. Difficulty keeps adapting.')
+ }
+ render()
+ $('#apply').onclick=()=>{
+  if(start!==null)t.tracks.forEach((track,i)=>{
+   if(focus===-1||focus===i){track.level=start;track.recent=[]}
+  })
+  if(focus!==t.focus||start!==null){
+   if(start!==null)t.review=t.review.filter(r=>focus>=0&&r.q.strand!==focus)
+   t.focus=focus;t.bag=[];delete p.q
+  }
+  closePanel();draw()
+ }
+}
 draw()

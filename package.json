@@ -7,8 +7,8 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node tests/math.cjs && node tests/local.cjs && node tests/game.cjs",
-    "build:production": "node tests/math.cjs && npm run build",
+    "test": "npm run build:production && node tests/local.cjs && node tests/game.cjs && node tests/arcade.cjs",
+    "build:production": "node tests/math.cjs && node tests/trail.cjs && npm run build",
     "deploy": "cf deploy ./public"
   },
   "name": "dinodash",
