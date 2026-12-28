@@ -16,7 +16,7 @@ const {pathToFileURL}=require('node:url')
  }
  await page.waitForFunction(()=>document.querySelector('#hero img').naturalWidth>0)
  await click('#settings');await page.fill('input','WWWWWWWWWW');await click('form button')
- await click('#profile');await click('#kid1')
+ await click('#profile');await click('#addPlayer');await click('form button')
  assert.equal((await state()).current,1)
  await click('#hint');await click('#back')
  await solve()

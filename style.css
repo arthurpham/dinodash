@@ -103,7 +103,3 @@ footer button{font-size:.87rem;padding:.37rem .49rem;gap:.23rem}
 .reward img{animation:hatch .5s}
 @media(prefers-reduced-motion:no-preference){.running:not(.popping) #land{animation:pan 14s linear forwards}}
 @keyframes pan{from{transform:scaleX(1.23) translateX(9%)}to{transform:scaleX(1.23) translateX(-9%)}}
-#settings.attention::after{content:'!';background:#ffac28;color:#112f49;border-radius:50%;position:absolute;right:-.3rem;top:-.3rem;width:1.2rem}
-#settings{position:relative}
-#privateCode,#code,select{width:100%;font: .86rem monospace;padding:.45rem;border:2px solid;border-radius:.5rem;color:var(--ink)}
-#content small{display:block;font-size:.83rem}

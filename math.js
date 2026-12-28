@@ -12,12 +12,11 @@
     }
     return xs
   }
-  function fresh(age) {
-    const start = age >= 8 ? 3 : 1
+  function fresh() {
     return {
-      tracks: [start, start, age >= 8 ? 1 : 0, 0].map(level =>
+      tracks: [1, 1, 0, 0].map(level =>
         ({level, right: 0, total: 0, recent: []})),
-      turn: 0, bag: [], reviews: [], history: [], unlocked: age >= 8 ? 3 : 2
+      turn: 0, bag: [], reviews: [], history: [], unlocked: 2
     }
   }
   function summary(s) {
@@ -180,7 +179,9 @@
       track.recent = [...track.recent.slice(-5),independent]
       const last = track.recent.slice(-3)
       const returning = level === track.practice
-      const mastered = returning ? track.recent.filter(Boolean).length >= 5 :
+      // Short initial placement for confident learners, then steady practice.
+      const quickStart = track.total <= 4 && track.right === track.total && last.length >= 2
+      const mastered = returning ? track.recent.filter(Boolean).length >= 5 : quickStart ||
         (last.length === 3 && last.every(Boolean)) || track.recent.slice(-5).filter(Boolean).length >= 4
       // Probe once at a new difficulty. If the child needs help there,
       // return to familiar material and require more evidence before retrying.

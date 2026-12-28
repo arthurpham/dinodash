@@ -2,9 +2,9 @@ const assert = require('node:assert/strict')
 global.window = {}
 require('../math.js')
 const {fresh, question, answer, summary} = window.MathQuest
-for (const age of [6, 8]) {
-  const s = fresh(age)
-  assert.equal(s.unlocked, age === 6 ? 2 : 3)
+{
+  const s = fresh()
+  assert.equal(s.unlocked, 2)
   for (let t=0; t<140; t++) {
     const q = question(s)
     answer(s,q,q.answer)
@@ -23,7 +23,7 @@ for (const age of [6, 8]) {
   assert(s.tracks.every(x=>x.level===0))
   assert.equal(summary(s).reduce((sum,x)=>sum+x.right,0),140)
 }
-const s = fresh(6)
+const s = fresh()
 const first = question(s)
 answer(s,first,-1)
 for(let t=0;t<2;t++) {
@@ -33,7 +33,7 @@ for(let t=0;t<2;t++) {
 }
 assert.equal(question(s).prompt, first.prompt)
 for(let i=0; i<4; i++) for(let level=0;level<8;level++) {
-  const s = fresh(8)
+  const s = fresh()
   s.unlocked=4
   s.tracks[i].level = level
   for(let t=0;t<500;t++) {
@@ -53,14 +53,14 @@ for(let i=0; i<4; i++) for(let level=0;level<8;level++) {
 }
 // Every wrong first attempt has just one effect. A new challenge is provisional.
 {
-  const s = fresh(6)
+  const s = fresh()
   const step = success => {
     s.bag = [0]
     const q = question(s)
     answer(s,q,success ? q.answer : -1)
     return s.tracks[0].level
   }
-  assert.deepEqual([step(true),step(true),step(true)], [1,1,2])
+  assert.deepEqual([step(true),step(true)], [1,2])
   assert.equal(step(false),1)
   for(let i=0;i<4;i++) assert.equal(step(true),1)
   assert.equal(step(true),2)

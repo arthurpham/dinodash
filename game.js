@@ -18,12 +18,67 @@ const names=['Sprout','Scout','Rosie','Mango','Splash','Lilac','Frost','Ember','
 function portrait(n){
  return '<img alt="'+names[n]+'" src="'+['dino.svg','blue.svg','pink.svg'][n%3]+'" style="filter:hue-rotate('+[0,0,0,-64,-40,279,93,155,30,-34,66,170][n]+'deg)">'
 }
-function fresh(age,i){return {age,name:'Player '+(i+1),math:MathQuest.fresh(age),stars:0,round:1,coins:0,skin:0,world:0,owned:[0],maps:[0]}}
-let data={current:0,sound:true,kids:[6,8].map(fresh)},storage=true
-try{data=JSON.parse(localStorage.getItem(key))||data}catch{storage=false}
+function fresh(i){
+ return {name:'Player '+(i+1),math:MathQuest.fresh(),stars:0,round:1,coins:0,skin:0,world:0,owned:[0],maps:[0]}
+}
+let storage=true
+function readLocal(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(!saved?.kids?.length)return null
+  // Keep played or named profiles. Discard unused age presets and family metadata.
+  if(saved.kids.some(k=>'age' in k)){
+   const active=saved.kids[saved.current]
+   saved.kids=saved.kids.filter((k,i)=>k.math.turn||k.q?.helped||k.name!=='Player '+(i+1))
+   if(!saved.kids.length)saved.kids.push(fresh(0))
+   saved.current=Math.max(0,saved.kids.indexOf(active))
+   if(saved.kids.length===1&&saved.kids[0].name==="Player 2")saved.kids[0].name="Player 1"
+   for(const k of saved.kids){
+    delete k.age
+    if(!k.math.turn&&!k.q?.helped){k.math=MathQuest.fresh();delete k.q}
+   }
+  }
+  return {kids:saved.kids,current:saved.current,sound:saved.sound}
+ }catch{storage=false;return null}
+}
+let data=readLocal()||{current:0,sound:true,kids:[fresh(0)]}
 let p=data.kids[data.current],busy=false,ctx,runFrame
-function persist(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storage=false}}
-function save(){syncChanged();persist()}
+function save(){
+ if(!storage)return
+ try{
+  // Preserve changes made to other players in a different tab.
+  const saved=readLocal()
+  if(saved) saved.kids.forEach((kid,i)=>{if(i!==data.current)data.kids[i]=kid})
+  if(storage)localStorage.setItem(key,JSON.stringify(data))
+ }catch{storage=false}
+}
+function followLocal(){
+ const saved=readLocal()
+ if(!saved||!saved.kids[data.current])return
+ const changed=JSON.stringify(p)!==JSON.stringify(saved.kids[data.current])
+ const rosterChanged=saved.kids.length!==data.kids.length
+ data.sound=saved.sound
+ if(!changed){
+  saved.kids.forEach((kid,i)=>{if(i!==data.current)data.kids[i]=kid})
+  if(rosterChanged&&$('#addPlayer'))$('#profile').click()
+  hud()
+  return
+ }
+ // If another tab hatched this egg, do not award a second bonus.
+ if(!$('#run').hidden){
+  cancelAnimationFrame(runFrame)
+  main.classList.remove('running','popping')
+  $('#run').hidden=true;$('#jump').hidden=false
+  document.querySelectorAll('.prize').forEach(e=>e.remove())
+  $('#jumper').style.transform=''
+ }
+ if(modal.open)closePanel()
+ data.kids=saved.kids
+ p=data.kids[data.current]
+ if(!busy)draw(false)
+}
+window.addEventListener('storage',e=>{if(e.key===key)followLocal()})
+window.addEventListener('pageshow',e=>{if(e.persisted)followLocal()})
 function tone(...notes){
  if(!data.sound||!window.AudioContext)return
  try{
@@ -44,14 +99,14 @@ function speak(str){
 }
 function hud(){
  $('#cash').textContent=p.coins
- $('#player').textContent=p.name+' · Age '+p.age
+ $('#player').textContent=p.name
  $('#track').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(p.stars<=i?'off':'')+'">'+icon('star')+'</i>').join('')+'<i>'+icon('egg')+'</i>'
  $('#track').ariaLabel=p.stars+' of 5 stars toward an egg'
  $('#stage').textContent=worlds[p.world]+' • '+p.round
  $('#sound').innerHTML='<i>'+icon(data.sound?'audio':'mute')+'</i>'
  $('#sound').ariaLabel=data.sound?'Mute effects':'Enable effects'
 }
-function draw(){
+function draw(write=true){
  hud()
  $('#land').style.backgroundImage='url("'+scenes[p.world]+'")'
  $('#jumper').innerHTML=portrait(p.skin)
@@ -64,7 +119,7 @@ function draw(){
  const b=document.createElement('button');b.textContent=value;b.disabled=q.misses?.includes(value)||false
  b.onclick=()=>choose(value,b);$('#answers').append(b)
  }
- save()
+ if(write)save()
  if(p.stars===5)egg()
 }
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -116,19 +171,27 @@ $('#read').onclick=()=>{if(!busy)speak('What is '+p.q.prompt+'?')}
 $('#sound').onclick=()=>{data.sound=!data.sound;save();hud();tone(659)}
 $('#profile').onclick=()=>{
  if(busy)return
- show('Who’s playing?','<div class="grid">'+data.kids.map((kid,i)=>btn('kid'+i,portrait(kid.skin)+'<span></span>Age '+kid.age,i===data.current?'selected':'')).join('')+'</div><p>Each player saves separately.</p>')
+ show('Who’s playing?','<div class="grid">'+data.kids.map((kid,i)=>btn('kid'+i,portrait(kid.skin)+'<span></span>'+ (kid.round-1)+' eggs',i===data.current?'selected':'')).join('')+'</div>'+btn('addPlayer','+ Add player')+'<p>Progress stays in this browser.</p>')
+ $('#addPlayer').onclick=()=>{
+  show('New player','<form><input maxlength="10" aria-label="New player name" placeholder="Player '+(data.kids.length+1)+'"><button class="primary">Start playing</button></form><p>Start small. The puzzles adapt as you play.</p>')
+  $('form').onsubmit=e=>{
+   e.preventDefault()
+   const i=data.kids.length,kid=fresh(i)
+   kid.name=$('input').value.trim()||kid.name
+   data.kids.push(kid);data.current=i;p=kid;closePanel();draw()
+  }
+ }
  data.kids.forEach((kid,i)=>{
  const b=$('#kid'+i);b.querySelector('span').textContent=kid.name
- b.onclick=()=>{data.current=i;p=kid;closePanel();draw()}
+ b.onclick=()=>{data.current=i;p=data.kids[i];closePanel();draw()}
  })
 }
 $('#settings').onclick=()=>{
  if(busy)return
- show('Player progress',syncButton()+'<form><input maxlength="10" aria-label="Player name"><button>Save name</button></form><p>Age '+p.age+' · '+(p.round-1)+' eggs hatched</p><p>First tries without hints</p>'+MathQuest.summary(p.math).map(s=>'<div class="row"><span>'+s.skill+'<br>'+s.level+'</span><span>'+s.right+' / '+s.total+'</span></div>').join('')+'<p>Skills get harder as you succeed. Tricky facts come back for practice.</p><p>'+(storage?'Saved on this device.':'Saving unavailable in this browser.')+'</p>'+btn('how','How to play',''))
- if($('#family'))$('#family').onclick=familyPanel
+ show('Player progress','<form><input maxlength="10" aria-label="Player name"><button>Save name</button></form><p>'+(p.round-1)+' eggs hatched</p><p>First tries without hints</p>'+MathQuest.summary(p.math).map(s=>'<div class="row"><span>'+s.skill+'<br>'+s.level+'</span><span>'+s.right+' / '+s.total+'</span></div>').join('')+'<p>Skills get harder as you succeed. Tricky facts come back for practice.</p><p>'+(storage?'Saved in this browser on this device.':'Saving unavailable in this browser.')+'</p>'+btn('how','How to play',''))
  $('input').value=p.name
  $('form').onsubmit=e=>{e.preventDefault();p.name=$('input').value.trim()||p.name;save();hud();closePanel()}
- $('#how').onclick=()=>show('How to play','<p>Pick your player at the bottom left. Solve five puzzles to hatch an egg. Hints are free!</p><p>Tap or press Space to jump in Dino Dash. Tap the coins in Bubble Pop. Spend coins on new worlds. Pick a buddy in My dinos.</p><p>Take a break after any round. Your place is saved here.</p>')
+ $('#how').onclick=()=>show('How to play','<p>Pick your player at the bottom left. Solve five puzzles to hatch an egg. Hints are free!</p><p>Tap or press Space to jump in Dino Dash. Tap the coins in Bubble Pop. Spend coins on new worlds. Pick a buddy in My dinos.</p><p>Take a break after any round. This browser saves your place automatically.</p>')
 }
 function gallery(map){
  if(busy)return
@@ -234,3 +297,5 @@ function startRun(){
 document.addEventListener('keydown',e=>{
  if(!$('#run').hidden&&!$('#jump').hidden&&['Space','ArrowUp'].includes(e.code)&&e.target!==$('#skip')){e.preventDefault();if(!e.repeat)$('#jump').click()}
 })
+
+draw()

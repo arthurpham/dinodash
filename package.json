@@ -6,8 +6,7 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node tests/math.cjs && node tests/game.cjs",
-    "test:sync": "node tests/sync.cjs"
+    "test": "node build.cjs && node tests/math.cjs && node tests/local.cjs && node tests/game.cjs"
   },
   "name": "dinodash",
   "private": true
