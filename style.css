@@ -155,3 +155,60 @@ footer button{font-size:.87rem;padding:.37rem .49rem;gap:.23rem}
  #problem.diagram{height:6.2rem}
  .diagram #expression svg{width:5.55rem;height:5.55rem}
 }
+.gear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:bob 2.4s ease-in-out infinite;transform-origin:bottom}
+.dress{position:relative;width:5rem;margin:.35rem auto .12rem}
+.grid .dress img{width:100%;max-height:none}
+#content .shop button{margin:.3rem auto}
+.shop small{color:#145473}
+@keyframes flit{to{transform:translate(12px,-24px) rotate(4deg)}}
+.flutter{animation:flit 1s ease-in-out infinite alternate}
+#nudge{line-height:1.2;font-size:.9rem;padding:.4rem .5rem;margin:0 0 .6rem;background:#ffecaa;border-radius:.6rem}
+#card:has(#nudge:not([hidden])) #answers button{height:3.25rem}
+#card:has(#nudge:not([hidden])) .help{margin-top:.42rem}
+.bonusPanel{padding:0 1.1rem .85rem;background:#fff6d9}
+.panorama{position:relative;background-position:center 57%;background-size:100% 160%;height:6rem;border-radius:1.5rem 1.5rem 0 0;margin:0 -1.1rem .55rem;overflow:hidden;border-bottom:.18rem solid var(--ink)}
+.panorama .dress{position:absolute;width:5.2rem;bottom:6%;left:24%}
+.panorama img{width:100%;display:block}
+.treasure{position:absolute;bottom:7%;right:26%;width:3.5rem;animation:flit 1s ease-in-out alternate infinite}
+.bonusPanel h2{margin-bottom:.35rem;color:#12324d}
+#content #sayGame{position:absolute;top:.35rem;left:.65rem;width:2.55rem;height:2.55rem;padding:0}
+.bonusPanel #puzzle{background:linear-gradient(#315568,#163d49);padding:.9rem .45rem}
+.bonusPanel #puzzle.fossils{background:linear-gradient(155deg,#936745,#634134)}
+#content .arcade button{position:relative;padding-left:2.2rem;min-height:3.75rem}
+.arcade button i{position:absolute;left:.4rem;width:1.85rem;height:1.85rem}
+#content .arcade button:last-child i{left:18%}
+.rock{bottom:22%;height:2.4rem}
+#puzzle .train{position:relative;margin-bottom:3.5rem;border-radius:1rem;background:none;gap:.1rem;padding:.45rem .8rem .1rem 1.65rem}
+.train span,.train b{display:grid;place-items:center;width:2rem;height:2.65rem;background:#fffbe4;border-radius:85% 85% .25rem .25rem;line-height:1}
+.train .stego{position:absolute;top:85%;left:0;width:100%;pointer-events:none}
+.demo:not(:disabled):not(.up){animation:demo 1s 2;position:relative}
+@keyframes demo{50%{transform:translateY(-.36rem);filter:drop-shadow(0 .22rem .14rem #ffda28)}}
+@media(max-height:520px) and (orientation:landscape){.panorama{height:3.5rem}.panorama .dress{width:3.5rem}.treasure{width:2.5rem}.bonusPanel p{margin:.22rem auto}#content .arcade{margin:.5rem auto}}
+#puzzle .train{padding:.2rem 4rem .1rem 2.8rem;margin-bottom:4.25rem;gap:.02rem}
+.train>span,.train>b{font-size:1.18rem;height:2.68rem;border-radius:0;background:linear-gradient(#fffed4,#ffb942);clip-path:polygon(48% 0,100% 38%,85% 100%,12% 100%,0 38%);padding-top:.45rem}
+.train>b{background:linear-gradient(#fff,#88e6ff)}
+.train .stego{top:89%}
+#puzzle.spikes{padding-bottom:.85rem}
+#jumper.species4{animation:floatWing 1.8s ease-in-out infinite}
+#jumper.species3 img{animation-duration:3.3s}
+#jumper.species5 img{animation-duration:1.6s}
+@keyframes floatWing{50%{translate:0 -7%;rotate:-3deg}}
+.running #jumper{animation:none}
+#puzzle.spikes .train{padding-inline:13% 21%;justify-content:center}
+#puzzle.spikes .stego{top:79%}
+#problem.illustrated:not(.diagram) #expression{display:flex;align-items:center;gap:.5rem;max-width:19rem}
+#problem.illustrated:not(.diagram) svg{width:8.7rem;height:auto;max-height:4.6rem;flex:none}
+.help button{padding-inline:.43rem}
+#read{color:#075474}
+#puzzle.spikes .train{align-items:end;height:3.23rem}
+.train>span,.train>b{font-size:1.45rem;transform-origin:50% 100%}
+.train:has(>span:nth-child(7))>span{font-size:1.12rem}
+#content #puzzle.fossils .up svg{width:2.85rem}
+.grid img{width:5.25rem}
+.running #praise{bottom:100%;left:-20%;width:140%;font-size:1.45rem}
+@media(max-aspect-ratio:1/2){#card{translate:0 1.1rem}}
+.fractionStack{display:grid;text-align:center;line-height:1.12;font-size:1.1rem}
+.fractionStack span:first-child{border-bottom:.1rem solid currentColor;padding-bottom:.1rem;margin-bottom:.1rem}
+#content #puzzle.fossils .wideFact{font-size:.84rem;white-space:nowrap}
+.readChoice{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.75rem auto}
+#readChoice{width:1.2rem;height:1.2rem;accent-color:#007a75}

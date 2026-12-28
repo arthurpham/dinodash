@@ -2,7 +2,7 @@
 
 [Play Dino Dash](https://dinodash.creekapps.com/) in a phone or desktop browser.
 
-New players start with a mixed kindergarten trail. Tap the grade beside Hint to choose a starting level (K–5), focus on a topic, or return to the original arithmetic drills. Auto continues at your current levels. Each strand adapts independently. Three independent successes in a row or four in five move the strand up. Two misses or guided attempts in three move it down. Grade labels describe the current questions, not an assessment of school readiness.
+New players start with a mixed kindergarten trail. Tap the grade beside Hint to choose a starting level (K–5), focus on a topic, or return to the original arithmetic drills. Auto continues at your current levels. Each strand adapts independently. Moving up requires six independent successes in the last eight, including the last two, and success on each question type (twice for strands with three or more types). Two misses or guided attempts in three fresh questions move it down. Missed items return after two turns, then ten turns after a successful retry, then after a day. Reviews do not count toward promotion. Each strand also revisits earlier material. Grade labels describe the current questions, not an assessment of school readiness.
 
 | Level | Example practice |
 | --- | --- |
@@ -17,7 +17,7 @@ These are selected practice skills informed by the [Common Core math standards](
 
 ## Local players
 
-Use the player button to add a player or switch players. Change names in the gear menu. There are no age settings or accounts.
+Use the player button to add a player or switch players. Change names in the gear menu. Tap Listen to hear one question and its choices, or enable Read aloud in settings for that player. Speech depends on the browser and installed voices. Coins unlock 18 accessories under My dinos → Dino gear. There are no age settings or accounts.
 
 This browser saves progress automatically in localStorage. Tabs in the same browser profile on the same origin share updates. Play each player in one tab at a time. Clearing site data clears progress. Other devices, browser profiles and standalone files have separate saves.
 
@@ -44,3 +44,9 @@ Cloudflare Workers Builds watches pushes to `main`. It runs `npm run build:produ
 The production command checks the math engine before bundling. Only the contents of `public/` are published. Run `npm test` locally for browser coverage. To inspect the deploy without publishing, run `npm run build:production && npm run deploy -- --dry-run`.
 
 To verify a release, compare the `dinodash-revision` meta tag in the live page source with the full commit SHA on `main`. Local builds use `local` unless a CI revision is provided.
+
+### Script order and checks
+
+The offline bundle uses classic scripts in the same order as index.html. MathQuest supplies arithmetic, then Trail defines the five topic generators. Arcade and wardrobe declare UI functions that use the active player, dialog and rendering helpers from game.js when invoked. Storage owns the local key, repair functions and legacy migration. Load game.js last so it can read the save, register handlers and draw the first question after all dependencies exist.
+
+Run `npm run format:check` for JavaScript formatting. It is included in `npm test`.
