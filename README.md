@@ -28,6 +28,8 @@ Publish the built public/ directory as static assets. No server code, database o
 
 ### Cloudflare Workers Builds
 
-Connect this repository in the existing Worker's Settings → Builds. Use the repository root, production branch `main`, build command `npm run build:production`, and deploy command `npm run deploy`. Disable non-production branch deployments. Workers Builds manages its own deployment credential.
+Cloudflare Workers Builds watches pushes to `main`. It runs `npm run build:production` from the repository root, then `npm run deploy` if the build succeeds. Other branches do not deploy to production. Workers Builds manages its own deployment credential.
 
 The production command checks the math engine before bundling. Only the contents of `public/` are published. Run `npm test` locally for browser coverage. To inspect the deploy without publishing, run `npm run build:production && npm run deploy -- --dry-run`.
+
+To verify a release, compare the `dinodash-revision` meta tag in the live page source with the full commit SHA on `main`. Local builds use `local` unless a CI revision is provided.
