@@ -24,4 +24,10 @@ The build creates a self-contained Dino Dash.html for offline use and public/ind
 
 ## Hosting
 
-Publish the built public/ directory as static assets. No server code, database or credentials are required. This repository does not automatically deploy on push.
+Publish the built public/ directory as static assets. No server code, database or credentials are required. The production target is the existing creekapps-dinodash Worker at https://dinodash.creekapps.com/.
+
+### Cloudflare Workers Builds
+
+Connect this repository in the existing Worker's Settings → Builds. Use the repository root, production branch `main`, build command `npm run build:production`, and deploy command `npm run deploy`. Disable non-production branch deployments. Workers Builds manages its own deployment credential.
+
+The production command checks the math engine before bundling. Only the contents of `public/` are published. Run `npm test` locally for browser coverage. To inspect the deploy without publishing, run `npm run build:production && npm run deploy -- --dry-run`.
