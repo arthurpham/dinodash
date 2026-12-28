@@ -1,0 +1,5 @@
+node_modules/
+Dino Dash.html
+public/index.html
+.env*
+.dev.vars*

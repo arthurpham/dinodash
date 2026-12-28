@@ -1,0 +1,13 @@
+// Bundle the game and artwork into a single file for offline play.
+const fs=require('node:fs')
+const read=path=>fs.readFileSync(path,'utf8')
+const uri=path=>'data:'+(path.endsWith('.svg')?'image/svg+xml':'font/woff2')+';base64,'+fs.readFileSync(path).toString('base64')
+const css=read('style.css').replace(/url\(([^)]+)\)/g,(_,path)=>'url('+uri(path)+')')
+const assets=Object.fromEntries(['dino','blue','pink','scene','night','sunset'].map(name=>[name+'.svg',uri(name+'.svg')]))
+const game=read('game.js').replace(/'(\w+\.svg)'/g,(_,path)=>"'"+assets[path]+"'")
+const licenses=['fredoka','lilita-one'].map(f=>read('node_modules/@fontsource/'+f+'/LICENSE')).join('\n')
+const html=read('index.html').replace('src="dino.svg"','src="'+assets['dino.svg']+'"')
+ .replace(/<link rel="stylesheet".*?>/,()=>'<style>'+css+'</style>')
+ .replace(/<script src="math.js".*<\/script>/,()=>'<script>'+read('math.js')+'</script><script>'+game+'</script><script>'+read('sync.js')+'</script>\n<!--\n'+licenses+'\n-->')
+fs.writeFileSync('Dino Dash.html',html)
+fs.writeFileSync('public/index.html',html)

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dino Dash · Math Adventure</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+<div id="land"></div>
+<header>
+<h1 aria-label="Dino Dash"><span>Dino</span> <span>Dash</span></h1>
+<div id="track" aria-label="Egg progress"></div>
+<nav><b class="pill"><i data-icon="coin"></i><span id="cash"></span></b><button id="sound" class="circle" aria-label="Sound"></button><button class="circle" id="settings" aria-label="Settings and progress"><i data-icon="gear"></i></button></nav>
+</header>
+<div id="hero"><div class="shadow"></div><div id="jumper"><img src="dino.svg" alt="Your dinosaur"></div><div id="praise" role="status"></div></div>
+<section id="card">
+<div id="ribbon"><span id="stage"></span></div>
+<div id="problem"><span id="expression"></span> = <strong>?</strong></div>
+<div id="answers"></div>
+<div class="help"><button id="read" aria-label="Read question aloud"><i data-icon="audio"></i></button><button id="hint"><i data-icon="bulb"></i>Hint</button></div>
+</section>
+<footer><button id="profile"><i data-icon="user"></i><span id="player"></span><i data-icon="swap"></i></button><button id="book"><i data-icon="egg"></i>My dinos</button><button id="map"><i data-icon="map"></i>Worlds</button></footer>
+<div id="run" hidden><div id="distance"></div><button id="skip">Finish ›</button><button id="jump">Tap to jump!</button></div>
+<dialog><button class="circle" aria-label="Close" id="close">×</button><div id="content"></div></dialog>
+</main>
+<script src="math.js"></script><script src="game.js"></script><script src="sync.js"></script></body></html>

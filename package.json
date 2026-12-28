@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "@fontsource/fredoka": "^6.0.0",
+    "@fontsource/lilita-one": "^6.0.0",
+    "playwright": "^1.66.1"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node tests/math.cjs && node tests/game.cjs",
+    "test:sync": "node tests/sync.cjs"
+  },
+  "name": "dinodash",
+  "private": true
+}
